@@ -1,0 +1,32 @@
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      # Named Docker volume for TSDB data
+      - type: volume
+        source: prometheus_data
+        target: /prometheus
+      # Bind mount for Prometheus configuration
+      - type: bind
+        source: ./prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+networks:
+  monitoring:
+    external: true
+
+volumes:
+  # Use a pre-created named Docker volume
+  prometheus_data:
+    name: prometheus_data
+    external: true
+
+ 
